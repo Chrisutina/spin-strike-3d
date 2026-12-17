@@ -13,10 +13,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Spin Strike 3D · 机甲旋风乒乓</title>
-    <script type="module" crossorigin src="./assets/index-DlJNvAK7.js"></script>
+    <script type="module" crossorigin src="./assets/index-3sUCka-9.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-BkC9W8Kf.js">
     <link rel="modulepreload" crossorigin href="./assets/three-renderer-8gmPp8mX.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BvNU6eFw.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BHReUXpt.css">
   </head>
   <body>
     <main id="app" class="stage-root">
@@ -75,6 +75,12 @@
           <span>分数 <strong id="hud-endless-score">0</strong></span>
         </div>
 
+        <!-- Face-to-Face PvP Ping + Quick Meme Taunt Bar -->
+        <div id="hud-pvp-bar" class="pvp-bar hidden">
+          <span id="hud-ping" class="ping-pill">直连中</span>
+          <div id="pvp-taunt-chips" class="pvp-chips"></div>
+        </div>
+
         <!-- Spin Lab Drill Bar -->
         <div id="hud-lab" class="lab-bar hidden">
           <div class="lab-head">
@@ -112,6 +118,11 @@
               <span class="mode-sub">慎点 · 假动作骗招专治不服</span>
             </button>
           </div>
+
+          <button id="btn-mode-pvp" type="button" class="mode-btn pvp full-w">
+            <span class="mode-title">📡 面对面双人直连对战</span>
+            <span class="mode-sub">扫码 / 4位码直连 · 户外开热点延迟 &lt;10ms</span>
+          </button>
 
           <div class="secondary-grid">
             <button id="btn-mode-endless" type="button" class="mode-btn">
@@ -244,6 +255,50 @@
         <form method="dialog" class="dialog-footer">
           <button type="submit" class="mode-btn primary full-w" autofocus>完成</button>
         </form>
+      </dialog>
+
+      <!-- Native Face-to-Face P2P Multiplayer Modal Dialog -->
+      <dialog id="pvp-dialog" closedby="any" aria-labelledby="pvp-title">
+        <h1 id="pvp-title">📡 面对面双人直连</h1>
+        <div class="pvp-tabs" role="tablist">
+          <button id="btn-pvp-tab-host" type="button" class="seg-btn active">建房当房主</button>
+          <button id="btn-pvp-tab-join" type="button" class="seg-btn">输码进房间</button>
+        </div>
+
+        <div id="pvp-host-pane" class="pvp-pane">
+          <div class="pvp-code-box">
+            <span class="pvp-code-label">4 位房间号</span>
+            <strong id="pvp-room-code" class="pvp-code-num">----</strong>
+          </div>
+          <div class="pvp-qr-wrap">
+            <canvas id="pvp-qr" width="176" height="176" aria-label="面对面联机二维码"></canvas>
+          </div>
+          <div class="pvp-host-actions">
+            <button id="btn-pvp-copy" type="button" class="ghost-btn">复制邀请链接</button>
+            <button id="btn-pvp-refresh-code" type="button" class="ghost-btn">换个房间号</button>
+          </div>
+        </div>
+
+        <div id="pvp-join-pane" class="pvp-pane hidden">
+          <label class="pvp-input-label" for="pvp-code-input">输入对方屏幕上的 4 位房间号</label>
+          <input
+            id="pvp-code-input"
+            class="pvp-code-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="4"
+            placeholder="例如 4829"
+          />
+          <button id="btn-pvp-join-go" type="button" class="mode-btn primary full-w">立即加入开打</button>
+        </div>
+
+        <p id="pvp-status" class="pvp-status">准备就绪</p>
+        <p class="pvp-tip">💡 在外面没 Wi-Fi？一台开手机热点让另一台连上，延迟 &lt;10ms 且一局不到 50KB 流量！</p>
+
+        <div class="dialog-footer">
+          <button id="btn-pvp-cancel" type="button" class="ghost-btn full-w">取消返回</button>
+        </div>
       </dialog>
     </main>
 
