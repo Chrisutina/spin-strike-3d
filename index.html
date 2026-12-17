@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090e1a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>Spin Strike 3D · 机甲旋风乒乓</title>
+    <script type="module" crossorigin src="./assets/index-07m-BTAs.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-CnmWwA-C.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-renderer-aQ_GAYFF.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-tlcvOkJe.css">
+  </head>
+  <body>
+    <main id="app" class="stage-root">
+      <canvas id="gl-canvas" aria-label="Spin Strike 3D 球场画面"></canvas>
+      <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Active Match HUD -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="score-pill">
+            <div class="score-side player-side">
+              <span class="side-tag">你</span>
+              <strong id="hud-player-score" class="score-num">0</strong>
+            </div>
+            <div class="score-center">
+              <span id="hud-serve-badge" class="serve-badge">你发球</span>
+              <span id="hud-boss-badge" class="boss-mini">MK-01 节拍器</span>
+            </div>
+            <div class="score-side ai-side">
+              <strong id="hud-ai-score" class="score-num">0</strong>
+              <span id="hud-ai-tag" class="side-tag">CPU</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button
+              id="btn-mute"
+              type="button"
+              class="icon-btn"
+              aria-label="切换音效"
+              title="音效"
+            >
+              🔊
+            </button>
+            <button
+              id="btn-pause"
+              type="button"
+              class="icon-btn"
+              aria-label="暂停菜单"
+              title="暂停"
+            >
+              ⏸
+            </button>
+          </div>
+        </div>
+
+        <!-- Endless Score Bar -->
+        <div id="hud-endless" class="endless-bar hidden">
+          <span>连击 <strong id="hud-rally">0</strong></span>
+          <span>花式 <strong id="hud-mult">×1.0</strong></span>
+          <span>分数 <strong id="hud-endless-score">0</strong></span>
+        </div>
+
+        <!-- Spin Lab Drill Bar -->
+        <div id="hud-lab" class="lab-bar hidden">
+          <div class="lab-head">
+            <strong id="lab-title">上旋弧圈</strong>
+            <span id="lab-progress">0 / 2</span>
+          </div>
+          <p id="lab-instruction" class="lab-inst">向上快速划屏（带左右角度瞄落点）</p>
+          <div class="lab-telemetry">
+            <span id="lab-readout">等发球后划屏出招</span>
+            <button id="btn-lab-next" type="button" class="mini-chip">下一招 →</button>
+          </div>
+        </div>
+
+        <!-- 3D-Anchored Boss Taunt Speech Bubble & Ultra-Minimal Callout -->
+        <div id="hud-taunt" class="taunt-bubble hidden"></div>
+        <div id="hud-callout" class="callout hidden"></div>
+      </header>
+
+      <!-- Title & Mode Hub Overlay (floats over live 3D AI-vs-AI demo!) -->
+      <section id="title-screen" class="overlay-screen">
+        <div class="title-hero">
+          <span class="eyebrow">3D ARENA · ONE-THUMB SWIPE</span>
+          <h1>SPIN STRIKE <span class="accent">3D</span></h1>
+          <p class="tagline">单指划出弧圈、香蕉球、削球、放短与雷霆暴扣</p>
+        </div>
+
+        <div class="hub-card">
+          <div class="primary-grid">
+            <button id="btn-mode-circuit" type="button" class="mode-btn primary">
+              <span class="mode-title">⚔️ 阶梯挑战赛</span>
+              <span class="mode-sub">6 台特色机械臂 + 隐藏大魔王</span>
+            </button>
+            <button id="btn-mode-phantom" type="button" class="mode-btn phantom">
+              <span class="mode-title">👹 直面「鬼手」MK-X</span>
+              <span class="mode-sub">慎点 · 假动作骗招专治不服</span>
+            </button>
+          </div>
+
+          <div class="secondary-grid">
+            <button id="btn-mode-endless" type="button" class="mode-btn">
+              <span class="mode-title">🔥 无尽狂热</span>
+              <span id="hub-endless-best" class="mode-sub">最高 0 分</span>
+            </button>
+            <button id="btn-mode-lab" type="button" class="mode-btn">
+              <span class="mode-title">🎯 旋球实验室</span>
+              <span class="mode-sub">15秒上手五招</span>
+            </button>
+          </div>
+
+          <div class="hub-footer">
+            <button id="btn-open-guide" type="button" class="ghost-btn">招式表</button>
+            <button id="btn-open-skins" type="button" class="ghost-btn">球拍涂装</button>
+            <button id="btn-open-settings" type="button" class="ghost-btn">设置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Boss Roster Selection Sheet -->
+      <section id="boss-screen" class="overlay-screen hidden">
+        <div class="sheet-card">
+          <div class="sheet-header">
+            <button id="btn-boss-back" type="button" class="icon-btn" aria-label="返回主页">←</button>
+            <div class="sheet-title-wrap">
+              <h2>选择对手</h2>
+              <div class="set-toggle" role="group" aria-label="赛制局分">
+                <button id="btn-set-7" type="button" class="seg-btn active">7分快赛</button>
+                <button id="btn-set-11" type="button" class="seg-btn">11分标准</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="boss-list" class="boss-list"></div>
+        </div>
+      </section>
+
+      <!-- Match Over Screen -->
+      <section id="gameover-screen" class="overlay-screen hidden">
+        <div class="result-card">
+          <span id="result-eyebrow" class="eyebrow">MATCH COMPLETE</span>
+          <h2 id="result-title">胜利!</h2>
+          <div id="result-score" class="result-score">7 - 4</div>
+          <div id="result-stars" class="result-stars" aria-label="星级评价"></div>
+          <p id="result-taunt" class="result-taunt hidden"></p>
+          <p id="result-line" class="result-line"></p>
+          <div id="result-unlock" class="unlock-pill hidden"></div>
+
+          <div class="result-actions">
+            <button id="btn-rematch" type="button" class="mode-btn primary">再来一局</button>
+            <button id="btn-next-boss" type="button" class="mode-btn phantom hidden">下一台对手 →</button>
+            <button id="btn-back-hub" type="button" class="ghost-btn full-w">返回大厅</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Native Pause Modal Dialog -->
+      <dialog id="pause-dialog" closedby="any" aria-labelledby="pause-title">
+        <h1 id="pause-title">比赛暂停</h1>
+        <div class="dialog-stack">
+          <button id="btn-resume" type="button" class="mode-btn primary" autofocus>继续比赛</button>
+          <button id="btn-restart" type="button" class="mode-btn">重新开局</button>
+          <button id="btn-pause-guide" type="button" class="ghost-btn">查看五招手势</button>
+          <button id="btn-quit-hub" type="button" class="ghost-btn danger">退出回大厅</button>
+        </div>
+      </dialog>
+
+      <!-- Native Move Guide Modal Dialog -->
+      <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-title">
+        <h1 id="guide-title">一指五招手势表</h1>
+        <ul class="guide-list">
+          <li><span class="dot amber"></span><div><strong>上旋弧圈</strong><span>快速向上划，左右倾斜指哪打哪</span></div></li>
+          <li><span class="dot magenta"></span><div><strong>香蕉侧旋</strong><span>先上后横拐弯划，或大斜角横向甩出</span></div></li>
+          <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下切划，低平急刹克制猛攻手</span></div></li>
+          <li><span class="dot emerald"></span><div><strong>网前放短</strong><span>轻轻短距离上推，把远台削球怪钓到网前</span></div></li>
+          <li><span class="dot crimson"></span><div><strong>雷霆暴扣</strong><span>高球亮金光时猛上划，或长按蓄力后猛划（蓄力脚下变慢，小心被反打大角！）</span></div></li>
+          <li><span class="dot gold"></span><div><strong>极限神扑 & 狂热</strong><span>死角闪红光时任意划可挑高保命；球桌边条攒满 100% 释放超级球！</span></div></li>
+        </ul>
+        <form method="dialog" class="dialog-footer">
+          <button type="submit" class="mode-btn primary full-w" autofocus>懂了，开打</button>
+        </form>
+      </dialog>
+
+      <!-- Native Skins & Settings Modal Dialog -->
+      <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+        <h1 id="settings-title">设置与球拍涂装</h1>
+        <div class="settings-section">
+          <h2>球拍皮肤</h2>
+          <div id="skin-grid" class="skin-grid"></div>
+        </div>
+        <div class="settings-section toggle-list">
+          <label class="toggle-row">
+            <span>合成打击音效</span>
+            <input id="opt-sound" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>触觉微震动</span>
+            <input id="opt-haptics" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>减弱镜头震动</span>
+            <input id="opt-reduced" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>自由解锁全部对手</span>
+            <input id="opt-unlock-all" type="checkbox" />
+          </label>
+        </div>
+        <form method="dialog" class="dialog-footer">
+          <button type="submit" class="mode-btn primary full-w" autofocus>完成</button>
+        </form>
+      </dialog>
+    </main>
+
+  </body>
+</html>
