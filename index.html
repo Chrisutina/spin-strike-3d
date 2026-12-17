@@ -12,10 +12,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Spin Strike 3D · 机甲旋风乒乓</title>
-    <script type="module" crossorigin src="./assets/index-iiwVPAnS.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-core-VfkTMUt1.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-renderer-DWmhp0hr.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BLvKILOZ.css">
+    <script type="module" crossorigin src="./assets/index-BvMDUmfz.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-BkC9W8Kf.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-renderer-8gmPp8mX.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Dly1O8jm.css">
   </head>
   <body>
     <main id="app" class="stage-root">
@@ -156,6 +156,8 @@
           <h2 id="result-title">胜利!</h2>
           <div id="result-score" class="result-score">7 - 4</div>
           <div id="result-stars" class="result-stars" aria-label="星级评价"></div>
+          <div id="result-badge" class="verdict-badge hidden"></div>
+          <div id="result-stats" class="result-stats hidden"></div>
           <p id="result-taunt" class="result-taunt hidden"></p>
           <p id="result-line" class="result-line"></p>
           <div id="result-unlock" class="unlock-pill hidden"></div>
@@ -226,6 +228,10 @@
           <label class="toggle-row">
             <span>减弱镜头震动</span>
             <input id="opt-reduced" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>左手持拍模式</span>
+            <input id="opt-lefthand" type="checkbox" />
           </label>
           <label class="toggle-row">
             <span>自由解锁全部对手</span>
