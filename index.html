@@ -12,10 +12,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Spin Strike 3D · 机甲旋风乒乓</title>
-    <script type="module" crossorigin src="./assets/index-YhNqMUuE.js"></script>
+    <script type="module" crossorigin src="./assets/index-BDQ86H-g.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-VfkTMUt1.js">
     <link rel="modulepreload" crossorigin href="./assets/three-renderer-DWmhp0hr.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DEYuKDhz.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Cnl20Ijl.css">
   </head>
   <body>
     <main id="app" class="stage-root">
@@ -62,7 +62,10 @@
           </div>
         </div>
 
-        <div class="touch-guide" aria-hidden="true">↑ 在下方划动发球，无需对准球</div>
+        <div class="touch-guide" aria-hidden="true">↑ 上划发球 · 划得越长，力度越大</div>
+        <div id="hud-power" class="stroke-meter hidden" aria-hidden="true">
+          <span>力度</span><div class="stroke-track"></div><strong id="hud-power-value"></strong>
+        </div>
 
         <!-- Endless Score Bar -->
         <div id="hud-endless" class="endless-bar hidden">
@@ -77,7 +80,7 @@
             <strong id="lab-title">上旋弧圈</strong>
             <span id="lab-progress">0 / 2</span>
           </div>
-          <p id="lab-instruction" class="lab-inst">向上快速划屏（带左右角度瞄落点）</p>
+          <p id="lab-instruction" class="lab-inst">向上划到 50% 左右，斜划控制方向</p>
           <div class="lab-telemetry">
             <span id="lab-readout">等发球后划屏出招</span>
             <button id="btn-lab-next" type="button" class="mini-chip">下一招 →</button>
@@ -171,22 +174,34 @@
         <div class="dialog-stack">
           <button id="btn-resume" type="button" class="mode-btn primary" autofocus>继续比赛</button>
           <button id="btn-restart" type="button" class="mode-btn">重新开局</button>
-          <button id="btn-pause-guide" type="button" class="ghost-btn">查看五招手势</button>
+          <button id="btn-pause-guide" type="button" class="ghost-btn">查看招式与力度</button>
           <button id="btn-quit-hub" type="button" class="ghost-btn danger">退出回大厅</button>
         </div>
       </dialog>
 
       <!-- Native Move Guide Modal Dialog -->
       <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-title">
-        <h1 id="guide-title">一指五招手势表</h1>
-        <ul class="guide-list">
-          <li><span class="dot amber"></span><div><strong>上旋弧圈</strong><span>快速向上划，左右倾斜指哪打哪</span></div></li>
-          <li><span class="dot magenta"></span><div><strong>香蕉侧旋</strong><span>先上后横拐弯划，或大斜角横向甩出</span></div></li>
-          <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下切划，低平急刹克制猛攻手</span></div></li>
-          <li><span class="dot emerald"></span><div><strong>网前放短</strong><span>轻轻短距离上推，把远台削球怪钓到网前</span></div></li>
-          <li><span class="dot crimson"></span><div><strong>雷霆暴扣</strong><span>高球亮金光时猛上划，或长按蓄力后猛划（蓄力脚下变慢，小心被反打大角！）</span></div></li>
-          <li><span class="dot gold"></span><div><strong>极限神扑 & 狂热</strong><span>死角闪红光时任意划可挑高保命；球桌边条攒满 100% 释放超级球！</span></div></li>
-        </ul>
+        <h1 id="guide-title">招式表 · 一指控球</h1>
+        <div class="guide-scroll">
+          <section class="power-guide">
+            <h2>划多远，打多重</h2>
+            <p>看起点到指尖的直线距离，不看手速。划动时看底部力度条，松手出拍。</p>
+            <div class="power-examples">
+              <span>短划 25%</span><i style="--power:25%"></i><span>轻推近网</span>
+              <span>中划 50%</span><i style="--power:50%"></i><span>稳打中台</span>
+              <span>长划 85%</span><i style="--power:85%"></i><span>大力压底线</span>
+            </div>
+            <p>斜划控制左右。接球时机不准或角度太大，重击容易出界。接球窗口内划满 100% 会直接出拍。</p>
+          </section>
+          <ul class="guide-list">
+            <li><span class="dot emerald"></span><div><strong>网前放短</strong><span>不蓄力，向上短划到 20%～30% 就松手。轻点只能发球，不能接球。</span></div></li>
+            <li><span class="dot amber"></span><div><strong>上旋弧圈</strong><span>向上划到 40%～65%，先练稳，再逐渐加长。</span></div></li>
+            <li><span class="dot magenta"></span><div><strong>香蕉侧旋</strong><span>先上划再向左或向右拐。弯度决定旋向，不靠来回蹭增加力度。</span></div></li>
+            <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下切，短划落点浅，长划送得远。</span></div></li>
+            <li><span class="dot crimson"></span><div><strong>雷霆暴扣</strong><span>高球向上划到 70% 以上。长按蓄力可扣稍低的球，但会减慢移动，不会自动满力。</span></div></li>
+            <li><span class="dot gold"></span><div><strong>极限神扑与狂热</strong><span>红圈时松开蓄力，任意方向划动救球。球桌边条蓄满后可打出超级球。</span></div></li>
+          </ul>
+        </div>
         <form method="dialog" class="dialog-footer">
           <button type="submit" class="mode-btn primary full-w" autofocus>懂了，开打</button>
         </form>
