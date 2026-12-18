@@ -13,10 +13,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Spin Strike 3D · 机甲旋风乒乓</title>
-    <script type="module" crossorigin src="./assets/index-B8YGxK2e.js"></script>
+    <script type="module" crossorigin src="./assets/index-BeMzm-Gw.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-BkC9W8Kf.js">
     <link rel="modulepreload" crossorigin href="./assets/three-renderer-8gmPp8mX.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BHReUXpt.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-ftr2Kfnl.css">
   </head>
   <body>
     <main id="app" class="stage-root">
@@ -65,7 +65,7 @@
 
         <div class="touch-guide" aria-hidden="true">↑ 上划发球 · 划得越长，力度越大</div>
         <div id="hud-power" class="stroke-meter hidden" aria-hidden="true">
-          <span>力度</span><div class="stroke-track"></div><strong id="hud-power-value"></strong>
+          <span id="stroke-label">力度</span><div class="stroke-track"></div><strong id="hud-power-value"></strong>
         </div>
 
         <!-- Endless Score Bar -->
@@ -189,6 +189,7 @@
         <div class="dialog-stack">
           <button id="btn-resume" type="button" class="mode-btn primary" autofocus>继续比赛</button>
           <button id="btn-restart" type="button" class="mode-btn">重新开局</button>
+          <button id="btn-pause-tune" type="button" class="ghost-btn">校准手势力度</button>
           <button id="btn-pause-guide" type="button" class="ghost-btn">查看招式与力度</button>
           <button id="btn-quit-hub" type="button" class="ghost-btn danger">退出回大厅</button>
         </div>
@@ -199,8 +200,8 @@
         <h1 id="guide-title">招式表 · 一指控球</h1>
         <div class="guide-scroll">
           <section class="power-guide">
-            <h2>划多远，打多重（按屏幕高度自适配）</h2>
-            <p>看起点到指尖的直线距离，不看手速。松手出拍，先试 45%～50% 的中等力度。</p>
+            <h2>划多远，打多重</h2>
+            <p>力度看起点到指尖的直线距离，不看手速。先试 50% 中球；容易满力时，在设置或单人暂停菜单里校准。</p>
             <div class="power-examples">
               <span>轻推 18%</span><i style="--power:18%"></i><span>网前放短</span>
               <span>正常 48%</span><i style="--power:48%"></i><span>中球弧圈</span>
@@ -212,7 +213,7 @@
             <li><span class="dot emerald"></span><div><strong>网前放短</strong><span>不蓄力，向上轻轻短推到 12%～24% 松手（过轻 &lt;12% 会下网）。</span></div></li>
             <li><span class="dot amber"></span><div><strong>上旋弧圈</strong><span>正常上划或斜划到 25%～68% 黄金区，拉大斜角也不误触侧旋。</span></div></li>
             <li><span class="dot magenta"></span><div><strong>香蕉侧旋</strong><span>先上划再向左/右画弧拐弯，或大幅横向抽甩（&gt;53°）。</span></div></li>
-            <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下轻切，短行程即可拉满旋转，不撞手机底部栏。</span></div></li>
+            <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下切划。下划比上划行程短，先从中等力度试起。</span></div></li>
             <li><span class="dot crimson"></span><div><strong>雷霆暴扣</strong><span>高球向上长划到 68% 以上。长按蓄力（0.28秒）可强扣中低球。</span></div></li>
             <li><span class="dot gold"></span><div><strong>极限神扑与狂热</strong><span>红圈时松开蓄力，任意方向划动救球。球桌边条蓄满后可打出超级球。</span></div></li>
           </ul>
@@ -225,6 +226,9 @@
       <!-- Native Skins & Settings Modal Dialog -->
       <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
         <h1 id="settings-title">设置与球拍涂装</h1>
+        <button id="btn-settings-tune" type="button" class="ghost-btn tune-link">
+          <span>手势灵敏度</span><span><b id="saved-sensitivity"></b> · 试划校准 →</span>
+        </button>
         <div class="settings-section">
           <h2>球拍皮肤</h2>
           <div id="skin-grid" class="skin-grid"></div>
@@ -255,6 +259,30 @@
         <form method="dialog" class="dialog-footer">
           <button type="submit" class="mode-btn primary full-w" autofocus>完成</button>
         </form>
+      </dialog>
+
+      <dialog id="tune-dialog" closedby="any" aria-labelledby="tune-title">
+        <div class="tune-head">
+          <h1 id="tune-title">手势灵敏度</h1>
+          <button type="button" class="icon-btn" id="tune-cancel" aria-label="取消校准">×</button>
+        </div>
+        <div class="tune-options">
+          <label for="tune-slider">灵敏度 <output for="tune-slider" id="tune-value"></output></label>
+          <button type="button" id="tune-reset" class="tune-text">恢复默认</button>
+          <input type="range" id="tune-slider" step="1" />
+          <span>低 · 长划控球</span><span>高 · 短划发力</span>
+        </div>
+        <p class="tune-help">按平时对拉的习惯向上划 3 次，让常用力度接近 50%。也可以直接拖动滑块。</p>
+        <div id="tune-pad">
+          <div class="tune-reading">试划力度 <b id="tune-power">—</b></div>
+          <div class="stroke-track" style="--power:0%"></div>
+          <span class="tune-arrow" aria-hidden="true">↑</span>
+          <span id="tune-progress" aria-live="polite">从这里向上划 · 0 / 3</span>
+        </div>
+        <div class="tune-buttons">
+          <button class="ghost-btn" type="button" id="tune-retry">重新试划</button>
+          <button class="mode-btn primary" type="button" id="tune-apply">保存手感</button>
+        </div>
       </dialog>
 
       <!-- Native Face-to-Face P2P Multiplayer Modal Dialog -->
