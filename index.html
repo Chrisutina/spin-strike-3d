@@ -13,10 +13,10 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>Spin Strike 3D · 机甲旋风乒乓</title>
-    <script type="module" crossorigin src="./assets/index-BdaJ7601.js"></script>
+    <script type="module" crossorigin src="./assets/index-XyClBPJ9.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-BkC9W8Kf.js">
     <link rel="modulepreload" crossorigin href="./assets/three-renderer-8gmPp8mX.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-ftr2Kfnl.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-d4iAkQzX.css">
   </head>
   <body>
     <main id="app" class="stage-root">
@@ -30,6 +30,7 @@
             <div class="score-side player-side">
               <span class="side-tag">你</span>
               <strong id="hud-player-score" class="score-num">0</strong>
+              <span class="arm-reserve" id="reserve-player" aria-hidden="true"></span>
             </div>
             <div class="score-center">
               <span id="hud-serve-badge" class="serve-badge">你发球</span>
@@ -38,6 +39,7 @@
             <div class="score-side ai-side">
               <strong id="hud-ai-score" class="score-num">0</strong>
               <span id="hud-ai-tag" class="side-tag">CPU</span>
+              <span class="arm-reserve" id="reserve-ai" aria-hidden="true"></span>
             </div>
           </div>
 
@@ -216,6 +218,8 @@
             <li><span class="dot cyan"></span><div><strong>下旋削球</strong><span>向下切划。下划比上划行程短，先从中等力度试起。</span></div></li>
             <li><span class="dot crimson"></span><div><strong>雷霆暴扣</strong><span>高球向上长划到 68% 以上。长按蓄力（0.28秒）可强扣中低球。</span></div></li>
             <li><span class="dot gold"></span><div><strong>极限神扑与狂热</strong><span>红圈时松开蓄力，任意方向划动救球。球桌边条蓄满后可打出超级球。</span></div></li>
+            <li><span class="dot cyan"></span><div><strong>单人对战 · 体力与预判</strong><span>比分下方蓝条是你，红条是对手。连续大角、前后跑动会拖慢回位，慢球能争取恢复时间，每分重新蓄满。对手会记住循环，试试在它提前移动时突然变线。</span></div></li>
+            <li><span class="dot gold"></span><div><strong>击球时机</strong><span>看收圈节奏，划动后松手。提前按住不动不会增加精准时间；超过接球窗口再松手就来不及了。</span></div></li>
           </ul>
         </div>
         <form method="dialog" class="dialog-footer">
